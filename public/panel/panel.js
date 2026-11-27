@@ -14,6 +14,7 @@ const el = {
   cloudTip: document.getElementById('panel-cloud-tip'),
   certLink: document.getElementById('panel-cert-link'),
   statusList: document.getElementById('room-status-list'),
+  btnRefreshRooms: document.getElementById('btn-refresh-rooms'),
 };
 
 let selectedIp = '';
@@ -91,14 +92,71 @@ function renderRooms(rooms) {
   el.statusList.innerHTML = '';
   if (rooms.length === 0) {
     const li = document.createElement('li');
-    li.textContent = 'Sin dispositivos conectados aún. Abre el TV y escanea el QR con tu celular.';
+    li.className = 'status-empty';
+    li.textContent = 'No hay salas activas ahora. Cuando tu mamá o el TV se conecten aparecerán aquí.';
     el.statusList.appendChild(li);
     return;
   }
+
+  const easyParam = el.easyCheckbox.checked ? '&facil=1' : '';
+  const isCloud = lastInfo?.mode === 'cloud';
+  const ip = selectedIp || lastInfo?.primaryIp || window.location.hostname;
+
   for (const r of rooms) {
     const li = document.createElement('li');
+    li.className = 'room-row-item';
+
+    const meta = document.createElement('div');
+    meta.className = 'room-meta';
+
+    const name = document.createElement('span');
+    name.className = 'room-name';
+    name.textContent = `Sala: ${r.id}`;
+
+    const state = document.createElement('span');
+    state.className = 'room-state';
     const camState = r.hasBroadcaster ? 'Cámara transmitiendo' : 'Sin cámara';
-    li.textContent = `Sala "${r.id}": ${camState} · ${r.viewerCount} TV conectada(s)`;
+    state.textContent = `${camState} · ${r.viewerCount} TV conectada(s)`;
+
+    meta.append(name, state);
+
+    const actions = document.createElement('div');
+    actions.className = 'room-actions';
+
+    const tvLink = document.createElement('a');
+    tvLink.className = 'btn btn-primary btn-sm';
+    tvLink.href = isCloud
+      ? `${window.location.origin}/tv?room=${encodeURIComponent(r.id)}`
+      : `http://${ip}:${lastInfo.httpPort}/tv?room=${encodeURIComponent(r.id)}`;
+    tvLink.textContent = 'Abrir TV';
+
+    const camLink = document.createElement('a');
+    camLink.className = 'btn btn-sm';
+    camLink.href = isCloud
+      ? `${window.location.origin}/cam?auto=1&room=${encodeURIComponent(r.id)}${easyParam}`
+      : `https://${ip}:${lastInfo.httpsPort}/cam?auto=1&room=${encodeURIComponent(r.id)}${easyParam}`;
+    camLink.textContent = 'Abrir Cámara';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn btn-danger btn-sm';
+    closeBtn.textContent = 'Cerrar sala';
+    closeBtn.addEventListener('click', async () => {
+      closeBtn.disabled = true;
+      closeBtn.textContent = 'Cerrando...';
+      try {
+        const res = await fetch(`/api/rooms/close?room=${encodeURIComponent(r.id)}`, { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          renderRooms(data.rooms || []);
+        }
+      } finally {
+        fetchInfo();
+      }
+    });
+
+    actions.append(tvLink, camLink, closeBtn);
+    li.append(meta, actions);
     el.statusList.appendChild(li);
   }
 }
@@ -125,6 +183,7 @@ el.roomInput.addEventListener('input', updateDisplay);
 el.easyCheckbox.addEventListener('change', updateDisplay);
 el.btnCopyTv.addEventListener('click', () => copyText(el.btnCopyTv, el.tvUrl.textContent));
 el.btnCopyCam.addEventListener('click', () => copyText(el.btnCopyCam, el.camUrl.textContent));
+el.btnRefreshRooms.addEventListener('click', fetchInfo);
 
 fetchInfo();
 setInterval(fetchInfo, 3000);

@@ -173,10 +173,62 @@ body {
   display: none !important;
 }
 
+.status-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .status-list {
   margin: 0;
-  padding-inline-start: 1.25rem;
+  padding: 0;
+  list-style: none;
   display: grid;
+  gap: 0.65rem;
+}
+
+.status-empty {
+  color: var(--text-muted);
+  padding: 0.5rem 0;
+}
+
+.room-row-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #090e1a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+}
+
+.room-meta {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.room-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.room-state {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.room-actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
-  color: #cbd5e1;
+}
+
+.btn-sm {
+  padding: 0.42rem 0.75rem;
+  font-size: 0.84rem;
 }

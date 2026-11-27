@@ -181,6 +181,51 @@ test('HTTP/HTTPS server serves routes, QR API, CA cert, and WebSocket room signa
   }
 });
 
+test('admin POST /api/rooms/close and broadcaster close-room cleanly close and remove rooms', async () => {
+  const app = await createAppServer({ httpPort: 0, cloudMode: true });
+  try {
+    const camWs = await connectWs(`ws://127.0.0.1:${app.httpPort}/ws?role=broadcaster&room=mama`);
+    await camWs.nextMsg();
+
+    const tvWs = await connectWs(`ws://127.0.0.1:${app.httpPort}/ws?role=viewer&room=mama`);
+    await tvWs.nextMsg();
+    await camWs.nextMsg(); // viewer-joined
+
+    const beforeInfo = await (await fetch(`http://127.0.0.1:${app.httpPort}/api/info`)).json();
+    assert.equal(beforeInfo.rooms.length, 1);
+    assert.equal(beforeInfo.rooms[0].id, 'mama');
+
+    const closePromiseCam = new Promise((res) => camWs.once('close', (code) => res(code)));
+    const closePromiseTv = new Promise((res) => tvWs.once('close', (code) => res(code)));
+
+    const closeRes = await fetch(`http://127.0.0.1:${app.httpPort}/api/rooms/close?room=mama`, {
+      method: 'POST',
+    });
+    assert.equal(closeRes.status, 200);
+    const closeBody = await closeRes.json();
+    assert.equal(closeBody.closed, true);
+    assert.equal(closeBody.rooms.length, 0);
+
+    const camNotice = await camWs.nextMsg();
+    const tvNotice = await tvWs.nextMsg();
+    assert.equal(camNotice.data.type, 'room-closed');
+    assert.equal(tvNotice.data.type, 'room-closed');
+    assert.equal(await closePromiseCam, 4002);
+    assert.equal(await closePromiseTv, 4002);
+
+    // Also verify broadcaster sending close-room closes and removes room
+    const camWs2 = await connectWs(`ws://127.0.0.1:${app.httpPort}/ws?role=broadcaster&room=clase2`);
+    await camWs2.nextMsg();
+    const close2 = new Promise((res) => camWs2.once('close', (code) => res(code)));
+    camWs2.send(JSON.stringify({ type: 'close-room' }));
+    assert.equal(await close2, 4002);
+    const afterInfo = await (await fetch(`http://127.0.0.1:${app.httpPort}/api/info`)).json();
+    assert.equal(afterInfo.rooms.length, 0);
+  } finally {
+    await app.close();
+  }
+});
+
 test('cloudMode serves single HTTP listener behind reverse-proxy HTTPS headers', async () => {
   const app = await createAppServer({ httpPort: 0, cloudMode: true });
   try {

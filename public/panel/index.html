@@ -83,9 +83,15 @@
     </section>
 
     <section class="panel-card status-card" aria-labelledby="live-status-title">
-      <h2 id="live-status-title">Estado de la sala en vivo</h2>
+      <div class="status-card-header">
+        <div>
+          <h2 id="live-status-title">Salas activas (Administrador)</h2>
+          <p class="card-desc">Haz clic para abrir el televisor o cámara de una sala, o ciérrala si quedó abierta.</p>
+        </div>
+        <button type="button" class="btn" id="btn-refresh-rooms">Actualizar</button>
+      </div>
       <ul id="room-status-list" class="status-list">
-        <li>Consultando salas activas...</li>
+        <li class="status-empty">Consultando salas activas...</li>
       </ul>
     </section>
   </main>

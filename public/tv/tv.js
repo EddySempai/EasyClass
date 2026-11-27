@@ -3,7 +3,7 @@ import { createRoomSocket } from '/shared/ws-client.js';
 import { FILTER_CSS, renderOverlayCanvas } from '/shared/canvas-overlay.js';
 
 const params = new URLSearchParams(window.location.search);
-const room = params.get('room') || 'aula';
+const room = params.get('room') || 'mama';
 const RTC_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
@@ -24,6 +24,7 @@ const el = {
   waitingQrImg: document.getElementById('waiting-qr-img'),
   connStatus: document.getElementById('tv-conn-status'),
   btnFullscreen: document.getElementById('btn-tv-fullscreen'),
+  btnReconnect: document.getElementById('btn-tv-reconnect'),
   btnCornerFs: document.getElementById('btn-corner-fs'),
 };
 
@@ -289,7 +290,20 @@ function reportTvAspect() {
   socket?.sendJson({ type: 'viewer-meta', aspect });
 }
 
+function handleRoomClosed() {
+  hasBroadcaster = false;
+  receivingVideo = false;
+  usingUniversal = false;
+  closePeer();
+  el.freezeCanvas.hidden = true;
+  el.btnReconnect.hidden = false;
+  el.connStatus.textContent = 'La sala fue cerrada. Pulsa "Reconectar sala" cuando inicie la clase.';
+  applyTvTransform();
+}
+
 function connect() {
+  socket?.close();
+  el.btnReconnect.hidden = true;
   socket = createRoomSocket({
     role: 'viewer',
     room,
@@ -297,11 +311,19 @@ function connect() {
       el.connStatus.textContent = 'Conectado al servidor. Esperando celular...';
       reportTvAspect();
     },
-    onClose: () => {
+    onClose: (event) => {
+      if (event?.code === 4002) {
+        handleRoomClosed();
+        return;
+      }
       el.connStatus.textContent = 'Reconectando con el servidor...';
     },
     onJson: async (msg) => {
       switch (msg.type) {
+        case 'room-closed': {
+          handleRoomClosed();
+          break;
+        }
         case 'welcome': {
           hasBroadcaster = Boolean(msg.hasBroadcaster);
           strokes = msg.strokes || [];
@@ -436,6 +458,7 @@ document.addEventListener('keydown', (e) => {
 
 document.addEventListener('mousemove', revealCornerButtonBriefly);
 el.btnFullscreen.addEventListener('click', toggleFullscreen);
+el.btnReconnect.addEventListener('click', connect);
 el.btnCornerFs.addEventListener('click', toggleFullscreen);
 
 document.addEventListener('fullscreenchange', () => {

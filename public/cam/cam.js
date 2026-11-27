@@ -21,7 +21,7 @@ const urlParams = new URLSearchParams(window.location.search);
 const saved = loadSavedSettings();
 
 const appState = {
-  room: urlParams.get('room') || saved.room || 'aula',
+  room: urlParams.get('room') || saved.room || 'mama',
   easyMode: urlParams.has('facil') ? urlParams.get('facil') !== '0' : Boolean(saved.easyMode ?? false),
   autoStart: urlParams.has('auto') ? urlParams.get('auto') !== '0' : saved.autoStart ?? true,
   facingMode: saved.facingMode || 'environment',
@@ -79,6 +79,7 @@ const el = {
   btnFilter: document.getElementById('btn-filter'),
   subFilter: document.getElementById('sub-filter'),
   btnHideUi: document.getElementById('btn-hide-ui'),
+  btnStopExit: document.getElementById('btn-stop-exit'),
   btnShowUi: document.getElementById('btn-show-ui'),
   btnTvInfo: document.getElementById('btn-tv-info'),
   btnSettings: document.getElementById('btn-settings'),
@@ -94,6 +95,7 @@ const el = {
   chkAutoStart: document.getElementById('chk-auto-start'),
   btnFullscreenPhone: document.getElementById('btn-fullscreen-phone'),
   btnResetFrame: document.getElementById('btn-reset-frame'),
+  btnCloseRoomModal: document.getElementById('btn-close-room-modal'),
   certDownloadLink: document.getElementById('cert-download-link'),
   certNoteBlock: document.getElementById('cert-note-block'),
   chkEasyMode: document.getElementById('chk-easy-mode'),
@@ -122,6 +124,9 @@ let universalCtx = null;
 let universalEncoding = false;
 let wakeLock = null;
 let serverInfo = null;
+let explicitlyStopped = false;
+let pausedByBackground = false;
+let startCameraPromise = null;
 
 // Interactive tools state
 let activeTool = 'pan'; // 'pan' | 'laser' | 'draw'
@@ -353,11 +358,48 @@ function stopCurrentCamera() {
   if (mediaStream) {
     for (const t of mediaStream.getTracks()) t.stop();
   }
+  el.previewVideo.srcObject = null;
   mediaStream = null;
   videoTrack = null;
   torchSupported = false;
   hwZoomRange = null;
+  el.freezeCanvas.hidden = true;
 }
+
+function releaseWakeLock() {
+  if (wakeLock) {
+    wakeLock.release().catch(() => undefined);
+    wakeLock = null;
+  }
+}
+
+function closeAndReleaseCamera(closeRoomOnServer = true, message = 'Transmisión cerrada y cámara liberada.') {
+  explicitlyStopped = true;
+  pausedByBackground = false;
+  stopCurrentCamera();
+  releaseWakeLock();
+
+  if (closeRoomOnServer && socket?.isOpen()) {
+    socket.sendJson({ type: 'close-room' });
+  }
+  socket?.close();
+  socket = null;
+  viewerCount = 0;
+  knownViewerIds.clear();
+
+  el.app.classList.remove('ui-hidden');
+  el.btnShowUi.hidden = true;
+  el.startOverlay.hidden = false;
+  el.startMessage.textContent = message;
+  el.btnStartCam.textContent = 'Volver a transmitir';
+  updateControlsUi();
+}
+
+window.__camaraCleanup = () => {
+  stopCurrentCamera();
+  releaseWakeLock();
+  socket?.close();
+};
 
 async function populateCameraList() {
   if (!navigator.mediaDevices?.enumerateDevices) return;
@@ -380,11 +422,41 @@ async function populateCameraList() {
 }
 
 async function startCamera(explicitDeviceId = '') {
+  if (startCameraPromise) return startCameraPromise;
+  startCameraPromise = runStartCamera(explicitDeviceId).finally(() => {
+    startCameraPromise = null;
+  });
+  return startCameraPromise;
+}
+
+async function acquireStreamWithRetry(videoConstraints, fallbackConstraints) {
+  try {
+    return await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+  } catch (err) {
+    if (err?.name === 'NotReadableError' || err?.name === 'AbortError') {
+      await new Promise((r) => setTimeout(r, 450));
+      try {
+        return await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+      } catch {
+        // fall through to permissive constraints
+      }
+    }
+    return await navigator.mediaDevices.getUserMedia({ video: fallbackConstraints, audio: false });
+  }
+}
+
+async function runStartCamera(explicitDeviceId = '') {
   if (!navigator.mediaDevices?.getUserMedia) {
     el.startOverlay.hidden = false;
     el.startMessage.textContent =
       'Tu navegador bloqueó la cámara porque esta página no está en HTTPS seguro. Abre el enlace HTTPS desde el panel.';
     return;
+  }
+
+  explicitlyStopped = false;
+  pausedByBackground = false;
+  if (!socket || !socket.isOpen()) {
+    connectRoom();
   }
 
   stopCurrentCamera();
@@ -407,29 +479,27 @@ async function startCamera(explicitDeviceId = '') {
         frameRate: { ideal: 30 },
       };
 
+  const fallbackConstraints = explicitDeviceId
+    ? { deviceId: { exact: explicitDeviceId } }
+    : { facingMode: appState.facingMode };
+
   try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({
-      video: videoConstraints,
-      audio: false,
-    });
-  } catch {
-    try {
-      // Fallback to permissive constraints for older Android / iOS sensors
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: explicitDeviceId
-          ? { deviceId: { exact: explicitDeviceId } }
-          : { facingMode: appState.facingMode },
-        audio: false,
-      });
-    } catch (err) {
-      el.startOverlay.hidden = false;
+    mediaStream = await acquireStreamWithRetry(videoConstraints, fallbackConstraints);
+  } catch (err) {
+    el.startOverlay.hidden = false;
+    el.btnStartCam.textContent = 'Reintentar cámara';
+    if (err?.name === 'NotAllowedError') {
       el.startMessage.textContent =
-        err?.name === 'NotAllowedError'
-          ? 'Permiso de cámara denegado. Toca el botón para intentarlo nuevamente y permitir acceso.'
-          : 'No se pudo iniciar la cámara. Verifica que ninguna otra app la esté usando.';
-      updateControlsUi();
-      return;
+        'Permiso de cámara denegado. Toca el botón para intentarlo nuevamente y permitir acceso.';
+    } else if (err?.name === 'NotReadableError' || err?.name === 'AbortError') {
+      el.startMessage.textContent =
+        'Otra app (como Chrome o Cámara) está usando el lente en este momento. Ciérrala y toca Reintentar.';
+    } else {
+      el.startMessage.textContent =
+        'No se pudo iniciar la cámara. Verifica que ninguna otra app la esté usando.';
     }
+    updateControlsUi();
+    return;
   }
 
   videoTrack = mediaStream.getVideoTracks()[0] || null;
@@ -618,11 +688,27 @@ function connectRoom() {
     onOpen: () => {
       updateStatusBanner();
     },
-    onClose: () => {
+    onClose: (event) => {
+      if (event?.code === 4002) {
+        closeAndReleaseCamera(false, 'La sala se cerró desde el panel. Toca para transmitir de nuevo.');
+        return;
+      }
+      if (event?.code === 4001) {
+        closeAndReleaseCamera(false, 'Se abrió la cámara en otro dispositivo o navegador. Toca para usarla aquí.');
+        return;
+      }
       updateStatusBanner();
     },
     onJson: async (msg) => {
       switch (msg.type) {
+        case 'room-closed': {
+          closeAndReleaseCamera(false, 'La sala se cerró desde el panel. Toca para transmitir de nuevo.');
+          break;
+        }
+        case 'replaced': {
+          closeAndReleaseCamera(false, 'Se abrió la cámara en otro dispositivo o navegador. Toca para usarla aquí.');
+          break;
+        }
         case 'welcome': {
           knownViewerIds = new Set(Array.isArray(msg.viewers) ? msg.viewers : []);
           viewerCount = msg.viewerCount || knownViewerIds.size;
@@ -879,12 +965,37 @@ function bindEvents() {
   new ResizeObserver(() => applyStageTransform()).observe(el.tvStage);
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && mediaStream) {
-      requestWakeLock();
+    if (document.visibilityState === 'hidden') {
+      if (mediaStream && !explicitlyStopped) {
+        pausedByBackground = true;
+        stopCurrentCamera();
+        releaseWakeLock();
+        socket?.close();
+        socket = null;
+        updateControlsUi();
+      }
+    } else if (document.visibilityState === 'visible') {
+      if (pausedByBackground && !explicitlyStopped) {
+        pausedByBackground = false;
+        startCamera(appState.selectedDeviceId);
+      } else if (mediaStream) {
+        requestWakeLock();
+      }
     }
   });
 
+  window.addEventListener('pagehide', () => {
+    stopCurrentCamera();
+    releaseWakeLock();
+    socket?.close();
+  });
+
   el.btnStartCam.addEventListener('click', () => startCamera(appState.selectedDeviceId));
+  el.btnStopExit.addEventListener('click', () => closeAndReleaseCamera(true));
+  el.btnCloseRoomModal.addEventListener('click', () => {
+    el.settingsDialog.close();
+    closeAndReleaseCamera(true);
+  });
   el.btnUnblank.addEventListener('click', () => pushStatePatch({ blank: false }));
 
   el.btnRotate.addEventListener('click', () => {
@@ -1014,7 +1125,7 @@ function bindEvents() {
   });
 
   el.btnChangeRoom.addEventListener('click', () => {
-    const clean = el.roomInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'aula';
+    const clean = el.roomInput.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'mama';
     appState.room = clean;
     saveSettings();
     connectRoom();

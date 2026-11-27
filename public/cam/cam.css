@@ -92,6 +92,11 @@
   border-color: #3b82f6;
 }
 
+.pill-danger {
+  background: #dc2626;
+  border-color: #ef4444;
+}
+
 .stage-area {
   min-block-size: 0;
   min-inline-size: 0;

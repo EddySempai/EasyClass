@@ -233,6 +233,14 @@ export async function createAppServer({
       return;
     }
 
+    if (pathname === '/api/rooms/close' && req.method === 'POST') {
+      const targetRoom = url.searchParams.get('room') || 'mama';
+      const closed = hub.closeRoom(targetRoom);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ok: true, closed, rooms: hub.getSummary() }));
+      return;
+    }
+
     if (pathname === '/api/qr') {
       const text = url.searchParams.get('text') || getServerInfo(req).urls.cam;
       const dark = url.searchParams.get('dark') || '#0f172a';

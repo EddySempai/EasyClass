@@ -1,7 +1,7 @@
 /**
  * Reconnecting WebSocket helper for phone broadcaster & TV viewer.
  */
-export function createRoomSocket({ role, room = 'aula', onOpen, onClose, onJson, onBinary }) {
+export function createRoomSocket({ role, room = 'mama', onOpen, onClose, onJson, onBinary }) {
   let ws = null;
   let closedManually = false;
   let reconnectTimer = null;
@@ -43,10 +43,10 @@ export function createRoomSocket({ role, room = 'aula', onOpen, onClose, onJson,
       }
     });
 
-    ws.addEventListener('close', () => {
+    ws.addEventListener('close', (event) => {
       clearInterval(heartbeatTimer);
-      onClose?.();
-      if (!closedManually) {
+      onClose?.(event);
+      if (!closedManually && event.code !== 4001 && event.code !== 4002) {
         const delay = Math.min(4000, 500 * Math.pow(1.4, attempt++));
         reconnectTimer = setTimeout(connect, delay);
       }

@@ -1,9 +1,11 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { clamp, normalizeRotation } from '../public/shared/tv-math.js';
 
-const DEFAULT_ROOM_ID = 'aula';
+const DEFAULT_ROOM_ID = 'mama';
 const MAX_BACKPRESSURE_BYTES = 512 * 1024;
 const MAX_STROKES = 200;
+export const WS_CLOSE_REPLACED = 4001;
+export const WS_CLOSE_ROOM_CLOSED = 4002;
 
 export function normalizeRoomId(raw) {
   const cleaned = String(raw || DEFAULT_ROOM_ID)
@@ -90,13 +92,41 @@ export class RoomHub {
   getSummary() {
     const summary = [];
     for (const room of this.rooms.values()) {
+      const hasBroadcaster = Boolean(room.broadcaster && room.broadcaster.readyState === WebSocket.OPEN);
+      const viewerCount = room.viewers.size;
+      if (!hasBroadcaster && viewerCount === 0) continue;
       summary.push({
         id: room.id,
-        hasBroadcaster: Boolean(room.broadcaster && room.broadcaster.readyState === WebSocket.OPEN),
-        viewerCount: room.viewers.size,
+        hasBroadcaster,
+        viewerCount,
       });
     }
     return summary;
+  }
+
+  closeRoom(roomId) {
+    const id = normalizeRoomId(roomId);
+    const room = this.rooms.get(id);
+    if (!room) return false;
+
+    const broadcaster = room.broadcaster;
+    const viewers = Array.from(room.viewers.values());
+    room.broadcaster = null;
+    room.viewers.clear();
+    room.lastUniversalFrame = null;
+    this.rooms.delete(id);
+
+    if (broadcaster && broadcaster.readyState === WebSocket.OPEN) {
+      sendJson(broadcaster, { type: 'room-closed', room: id });
+      broadcaster.close(WS_CLOSE_ROOM_CLOSED, 'Room closed');
+    }
+    for (const v of viewers) {
+      if (v.ws && v.ws.readyState === WebSocket.OPEN) {
+        sendJson(v.ws, { type: 'room-closed', room: id });
+        v.ws.close(WS_CLOSE_ROOM_CLOSED, 'Room closed');
+      }
+    }
+    return true;
   }
 
   attachWebSocketServer(server) {
@@ -118,7 +148,7 @@ export class RoomHub {
       if (role === 'broadcaster') {
         if (room.broadcaster && room.broadcaster !== ws && room.broadcaster.readyState === WebSocket.OPEN) {
           sendJson(room.broadcaster, { type: 'replaced' });
-          room.broadcaster.close(4001, 'Replaced by newer broadcaster');
+          room.broadcaster.close(WS_CLOSE_REPLACED, 'Replaced by newer broadcaster');
         }
         room.broadcaster = ws;
         room.lastUniversalFrame = null;
@@ -219,7 +249,7 @@ export class RoomHub {
           }
         }
 
-        if (!room.broadcaster && room.viewers.size === 0 && room.id !== DEFAULT_ROOM_ID) {
+        if (!room.broadcaster && room.viewers.size === 0) {
           this.rooms.delete(room.id);
         }
       });
@@ -234,7 +264,7 @@ export class RoomHub {
         client.isAlive = false;
         client.ping();
       }
-    }, 15000);
+    }, 8000);
     interval.unref?.();
 
     wss.on('close', () => clearInterval(interval));
@@ -243,6 +273,10 @@ export class RoomHub {
 
   #handleBroadcasterMessage(room, msg) {
     switch (msg.type) {
+      case 'close-room': {
+        this.closeRoom(room.id);
+        break;
+      }
       case 'state-patch': {
         const clean = sanitizeStatePatch(msg.patch);
         Object.assign(room.state, clean);

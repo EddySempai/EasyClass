@@ -14,11 +14,11 @@ El proyecto ya incluye [render.yaml](render.yaml) y [Dockerfile](Dockerfile) con
 
 ### Paso 2: Instala la app en los dispositivos (una sola vez)
 
-#### En Android (celular de tu mamá) → APK instalable
+#### En Android (celular de tu mamá) → APK instalable con lector QR
 El proyecto nativo está en `android-app/phone` (`Cámara Clase`):
-- Puedes compilar `phone-debug.apk` localmente con Gradle/Android SDK o automáticamente en GitHub Actions (`.github/workflows/build-apk.yml`).
-- Ábrela una vez, ingresa la URL de Render (ej. `https://camara-mama.onrender.com`), sala fija `mama`, marca **Modo Mamá**, y guarda.
-- Desde ese momento, cada vez que toque **Cámara Clase**, abrirá directo la cámara con **4 botones gigantes**: **Enderezar (Girar)**, **Acercar**, **Congelar** y **Ocultar botones**.
+- Puedes instalar [apks/CamaraClase-Celular.apk](apks/CamaraClase-Celular.apk) directamente o compilarla con Gradle / GitHub Actions (`.github/workflows/build-apk.yml`).
+- Ábrela una vez y toca **`📷 Escanear código QR`** apuntando al QR de `/panel` o del televisor (o escribe la URL manualmente y sala `mama`).
+- Desde ese momento, cada vez que toque **Cámara Clase**, abrirá directo la cámara con **4 botones gigantes**: **Enderezar (Girar)**, **Acercar**, **Congelar** y **Ocultar botones**, más el botón **Salir** para cerrar la sala y liberar la cámara.
 
 #### En Android TV / Google TV (televisor del aula)
 Tienes dos opciones muy fáciles:
