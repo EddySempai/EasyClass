@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Aula — Cámara TV Aula</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/styles.css">
+  <link rel="stylesheet" href="/panel/panel.css">
+</head>
+<body>
+  <header class="panel-header">
+    <div class="panel-brand">
+      <img src="/icons/icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>Cámara TV Aula</h1>
+        <p>Proyecta la cámara de tu celular al televisor en 16:9 horizontal sin barras negras ni botones estorbando.</p>
+      </div>
+    </div>
+
+    <div class="panel-controls">
+      <label class="inline-field" id="ip-field-wrap">
+        <span>Red Wi-Fi (IP):</span>
+        <select id="ip-select"></select>
+      </label>
+      <label class="inline-field">
+        <span>Sala fija:</span>
+        <input id="panel-room" type="text" value="mama" maxlength="24" autocomplete="off">
+      </label>
+      <label class="inline-field">
+        <input id="panel-easy-mode" type="checkbox" checked>
+        <span>Modo Mamá (4 botones)</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="panel-grid">
+    <section class="panel-card" aria-labelledby="step-tv-title">
+      <div class="step-badge">Paso 1 · Televisor</div>
+      <h2 id="step-tv-title">Abrir pantalla en el TV</h2>
+      <p class="card-desc">
+        Si esta laptop está conectada al televisor por HDMI, haz clic abajo. Si usas un Smart TV directamente, abre esta dirección en el navegador del TV:
+      </p>
+
+      <div class="copy-row">
+        <code id="panel-tv-url">Cargando...</code>
+        <button type="button" class="btn" id="btn-copy-tv">Copiar</button>
+      </div>
+
+      <div class="qr-frame">
+        <img id="panel-tv-qr" src="" alt="Código QR para abrir la vista TV" width="180" height="180">
+      </div>
+
+      <div class="card-actions">
+        <a id="link-open-tv" href="/tv" class="btn btn-primary">Abrir Vista TV en esta pantalla</a>
+      </div>
+    </section>
+
+    <section class="panel-card" aria-labelledby="step-cam-title">
+      <div class="step-badge step-cam">Paso 2 · Celular (Android / iPhone)</div>
+      <h2 id="step-cam-title">Escanear con tu celular</h2>
+      <p class="card-desc">
+        Escanea este código QR con la cámara de tu teléfono. Al abrir el enlace, la cámara se encenderá y transmitirá automáticamente al TV.
+      </p>
+
+      <div class="copy-row">
+        <code id="panel-cam-url">Cargando...</code>
+        <button type="button" class="btn" id="btn-copy-cam">Copiar</button>
+      </div>
+
+      <div class="qr-frame">
+        <img id="panel-cam-qr" src="" alt="Código QR para abrir la cámara en el celular" width="210" height="210">
+      </div>
+
+      <p class="cert-tip" id="panel-cert-tip">
+        La primera vez que abras el enlace seguro <strong>HTTPS</strong>, acepta el aviso del certificado local
+        (<em>Avanzado → Continuar</em> en Android o <em>Mostrar detalles → Visitar sitio</em> en iPhone).
+        <a id="panel-cert-link" href="/cert/camara-tv-ca.crt">Descargar certificado CA (opcional)</a>
+      </p>
+      <p class="cloud-ok-tip" id="panel-cloud-tip" hidden>
+        <strong>HTTPS real activo:</strong> en iPhone abre este enlace en Safari → <strong>Compartir → Agregar a pantalla de inicio</strong> para dejarle el ícono permanente sin advertencias ni caducidad.
+      </p>
+    </section>
+
+    <section class="panel-card status-card" aria-labelledby="live-status-title">
+      <h2 id="live-status-title">Estado de la sala en vivo</h2>
+      <ul id="room-status-list" class="status-list">
+        <li>Consultando salas activas...</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module" src="/panel/panel.js"></script>
+</body>
+</html>

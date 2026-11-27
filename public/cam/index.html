@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Cámara TV Aula — Transmisión de Clases</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/shared/styles.css">
+  <link rel="stylesheet" href="/cam/cam.css">
+</head>
+<body>
+  <div id="app" class="cam-shell">
+    <header id="top-bar" class="top-bar">
+      <div class="brand-group">
+        <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="app-title">Cámara TV Aula</h1>
+          <p class="status-line" id="status-line" role="status" aria-live="polite">Iniciando cámara...</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-tv-info" class="pill-btn" aria-label="Ver enlace y código QR del televisor">
+          <span id="tv-badge">TV: 0</span>
+        </button>
+        <button type="button" id="btn-settings" class="pill-btn" aria-label="Ajustes de cámara y transmisión">
+          Opciones
+        </button>
+        <button type="button" id="btn-hide-ui" class="pill-btn pill-accent" aria-label="Ocultar controles en el teléfono">
+          Ocultar
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-area">
+      <div class="stage-frame-wrap">
+        <div id="tv-stage" class="tv-stage" aria-label="Vista previa exacta que se muestra en el televisor">
+          <video id="preview-video" autoplay muted playsinline></video>
+          <canvas id="freeze-canvas" hidden></canvas>
+          <canvas id="annotation-canvas"></canvas>
+
+          <div id="blank-overlay" class="blank-overlay" hidden>
+            <p>Televisor en pausa (pantalla negra)</p>
+            <button type="button" id="btn-unblank" class="btn btn-primary">Reanudar imagen en TV</button>
+          </div>
+
+          <div id="start-overlay" class="start-overlay" hidden>
+            <p id="start-message">Activa la cámara para transmitir al televisor en 16:9 horizontal.</p>
+            <button type="button" id="btn-start-cam" class="btn btn-primary">Activar cámara y transmitir</button>
+          </div>
+
+          <div class="stage-badges" id="stage-badges">
+            <span class="mini-badge">Vista TV 16:9</span>
+            <span class="mini-badge badge-frozen" id="badge-frozen" hidden>CONGELADO EN TV</span>
+            <span class="mini-badge badge-rot" id="badge-rot">0°</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="controls-dock" class="controls-dock" aria-label="Controles del docente">
+      <section id="easy-grid" class="easy-grid" aria-label="Controles rápidos Modo Mamá" hidden>
+        <button type="button" id="btn-easy-rotate" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">🔄</span>
+          <span class="easy-title">Enderezar</span>
+          <span class="easy-sub" id="easy-sub-rot">0°</span>
+        </button>
+        <button type="button" id="btn-easy-zoom" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">🔍</span>
+          <span class="easy-title">Acercar</span>
+          <span class="easy-sub" id="easy-sub-zoom">1.0x</span>
+        </button>
+        <button type="button" id="btn-easy-freeze" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">❄️</span>
+          <span class="easy-title">Congelar</span>
+          <span class="easy-sub" id="easy-sub-freeze">En vivo</span>
+        </button>
+        <button type="button" id="btn-easy-hide" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">👁️</span>
+          <span class="easy-title">Ocultar botones</span>
+          <span class="easy-sub">Vista limpia</span>
+        </button>
+      </section>
+
+      <section class="tool-mode-bar" aria-label="Herramienta táctil sobre la imagen">
+        <div class="segmented" role="group" aria-label="Modo de interacción">
+          <button type="button" class="seg-btn active" data-tool="pan">Encuadrar</button>
+          <button type="button" class="seg-btn" data-tool="laser">Láser</button>
+          <button type="button" class="seg-btn" data-tool="draw">Dibujar</button>
+        </div>
+
+        <div id="draw-options" class="draw-options" hidden>
+          <div class="color-swatches" role="group" aria-label="Color del lápiz">
+            <button type="button" class="swatch active" data-color="#ef4444" aria-label="Rojo" style="--swatch:#ef4444"></button>
+            <button type="button" class="swatch" data-color="#facc15" aria-label="Amarillo" style="--swatch:#facc15"></button>
+            <button type="button" class="swatch" data-color="#38bdf8" aria-label="Azul celeste" style="--swatch:#38bdf8"></button>
+            <button type="button" class="swatch" data-color="#22c55e" aria-label="Verde" style="--swatch:#22c55e"></button>
+          </div>
+          <button type="button" id="btn-undo-draw" class="mini-action">Deshacer</button>
+          <button type="button" id="btn-clear-draw" class="mini-action">Borrar</button>
+        </div>
+      </section>
+
+      <section class="zoom-bar" aria-label="Control de zoom">
+        <span class="zoom-label">Zoom <strong id="zoom-val">1.0x</strong></span>
+        <input id="zoom-slider" type="range" min="1" max="4" step="0.1" value="1" aria-label="Nivel de zoom">
+        <div class="zoom-presets">
+          <button type="button" class="chip" data-zoom="1">1x</button>
+          <button type="button" class="chip" data-zoom="1.5">1.5x</button>
+          <button type="button" class="chip" data-zoom="2">2x</button>
+          <button type="button" class="chip" data-zoom="3">3x</button>
+        </div>
+      </section>
+
+      <section class="quick-grid" aria-label="Acciones rápidas para la clase">
+        <button type="button" id="btn-rotate" class="ctrl-btn">
+          <span class="ctrl-title">Rotar 90°</span>
+          <span class="ctrl-sub" id="sub-rotate">0°</span>
+        </button>
+
+        <button type="button" id="btn-fit" class="ctrl-btn active">
+          <span class="ctrl-title" id="title-fit">Llenar TV</span>
+          <span class="ctrl-sub" id="sub-fit">16:9 ancho total</span>
+        </button>
+
+        <button type="button" id="btn-freeze" class="ctrl-btn">
+          <span class="ctrl-title">Congelar</span>
+          <span class="ctrl-sub" id="sub-freeze">En vivo</span>
+        </button>
+
+        <button type="button" id="btn-blank" class="ctrl-btn">
+          <span class="ctrl-title">Negro TV</span>
+          <span class="ctrl-sub" id="sub-blank">Visible</span>
+        </button>
+
+        <button type="button" id="btn-switch-cam" class="ctrl-btn">
+          <span class="ctrl-title">Cámara</span>
+          <span class="ctrl-sub" id="sub-cam">Trasera</span>
+        </button>
+
+        <button type="button" id="btn-torch" class="ctrl-btn">
+          <span class="ctrl-title">Linterna</span>
+          <span class="ctrl-sub" id="sub-torch">Apagada</span>
+        </button>
+
+        <button type="button" id="btn-mirror" class="ctrl-btn">
+          <span class="ctrl-title">Espejo</span>
+          <span class="ctrl-sub" id="sub-mirror">Normal</span>
+        </button>
+
+        <button type="button" id="btn-filter" class="ctrl-btn">
+          <span class="ctrl-title">Modo Pizarra</span>
+          <span class="ctrl-sub" id="sub-filter">Normal</span>
+        </button>
+      </section>
+    </aside>
+
+    <button type="button" id="btn-show-ui" class="floating-show-btn" hidden>
+      Mostrar controles
+    </button>
+  </div>
+
+  <!-- Modal: Conexión TV y QR -->
+  <dialog id="tv-dialog" closedby="any" aria-labelledby="tv-dialog-title">
+    <div class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="tv-dialog-title">Conectar Televisor</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost">Cerrar</button>
+        </form>
+      </div>
+      <p class="dialog-note">Abre esta dirección en el navegador del televisor (o laptop conectada al TV por HDMI) en la misma red Wi-Fi:</p>
+      <div class="url-box">
+        <code id="tv-url-text">Cargando...</code>
+        <button type="button" id="btn-copy-tv-url" class="btn">Copiar</button>
+      </div>
+      <div class="qr-box">
+        <img id="tv-qr-img" src="" alt="Código QR para abrir la vista del televisor" width="200" height="200">
+      </div>
+      <div class="room-row">
+        <label for="room-input">Sala:</label>
+        <input id="room-input" type="text" maxlength="24" value="aula" autocomplete="off">
+        <button type="button" id="btn-change-room" class="btn btn-primary">Cambiar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Ajustes avanzados -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="settings-dialog-title">Ajustes de Transmisión</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost">Cerrar</button>
+        </form>
+      </div>
+
+      <div class="field-group">
+        <label for="camera-select">Seleccionar lente / cámara</label>
+        <select id="camera-select"></select>
+      </div>
+
+      <div class="field-group">
+        <label for="stream-mode-select">Modo de transmisión al TV</label>
+        <select id="stream-mode-select">
+          <option value="auto">Automático (WebRTC HD + respaldo Smart TV)</option>
+          <option value="webrtc">WebRTC HD directo (menor latencia)</option>
+          <option value="universal">Universal (compatible con cualquier Smart TV antiguo)</option>
+        </select>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-easy-mode">
+        <span>Modo Fácil / Mamá (solo 4 botones grandes)</span>
+      </label>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-auto-start" checked>
+        <span>Transmitir automáticamente al abrir la app</span>
+      </label>
+
+      <div class="actions-row">
+        <button type="button" id="btn-fullscreen-phone" class="btn">Pantalla completa en celular</button>
+        <button type="button" id="btn-reset-frame" class="btn">Restablecer encuadre</button>
+      </div>
+
+      <p class="dialog-note" id="cert-note-block">
+        Consejo: En Android o iPhone puedes usar <strong>"Agregar a pantalla de inicio"</strong> para instalar esta app como si fuera tu cámara nativa.
+        <a id="cert-download-link" href="/cert/camara-tv-ca.crt">Descargar certificado local (opcional)</a>
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/cam/cam.js"></script>
+</body>
+</html>

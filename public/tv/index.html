@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Pantalla TV — Cámara TV Aula</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/styles.css">
+  <link rel="stylesheet" href="/tv/tv.css">
+</head>
+<body>
+  <main id="tv-stage" class="tv-viewport">
+    <video id="tv-video" autoplay muted playsinline></video>
+    <canvas id="tv-universal-canvas" hidden></canvas>
+    <canvas id="tv-freeze-canvas" hidden></canvas>
+    <canvas id="tv-annotation-canvas"></canvas>
+    <div id="tv-blank-screen" class="tv-blank-screen" hidden></div>
+
+    <section id="waiting-screen" class="waiting-screen" aria-label="Esperando conexión del celular">
+      <div class="waiting-card">
+        <div class="waiting-info">
+          <span class="waiting-pill">Sala: <strong id="tv-room-label">aula</strong></span>
+          <h1>Listo para proyectar tu cámara</h1>
+          <p class="waiting-sub">
+            Abre la cámara en tu celular escaneando este código QR. Al instante desaparecerá este aviso y la imagen cubrirá toda la pantalla del televisor.
+          </p>
+          <ol class="waiting-steps">
+            <li>Conecta el celular a la <strong>misma red Wi-Fi</strong>.</li>
+            <li>Escanea el QR con tu celular (o abre <code id="cam-url-code">...</code>).</li>
+            <li>Si aparece un aviso de certificado local la primera vez, acepta y permite la cámara.</li>
+          </ol>
+          <div class="waiting-actions">
+            <button type="button" id="btn-tv-fullscreen" class="btn btn-primary">Poner TV en Pantalla Completa (F)</button>
+            <a href="/panel" class="btn">Abrir Panel de Aula</a>
+          </div>
+          <p class="waiting-status" id="tv-conn-status">Esperando celular...</p>
+        </div>
+
+        <div class="waiting-qr-box">
+          <img id="waiting-qr-img" src="" alt="Código QR para abrir la cámara en el celular" width="260" height="260">
+          <span>Escanea con Android o iPhone</span>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" id="btn-corner-fs" class="corner-fs-btn" hidden>
+      Pantalla completa
+    </button>
+  </main>
+
+  <script type="module" src="/tv/tv.js"></script>
+</body>
+</html>

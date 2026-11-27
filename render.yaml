@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: camara-tv-aula
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: CLOUD_MODE
+        value: "1"
