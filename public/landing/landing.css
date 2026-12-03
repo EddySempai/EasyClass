@@ -52,6 +52,18 @@ body {
   pointer-events: none;
 }
 
+.scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: linear-gradient(to right, #2563eb, #38bdf8, #2dd4bf);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  z-index: 60;
+  pointer-events: none;
+}
+
 .nav-wrap,
 main,
 .site-footer {
@@ -756,17 +768,15 @@ main {
 .reveal-word {
   display: inline-block;
   color: var(--text);
-  transition: opacity 700ms var(--curve), transform 700ms var(--curve);
+  opacity: var(--word-opacity, 1);
+  transform: translateY(var(--word-y, 0px));
+  transition: opacity 220ms var(--curve), transform 260ms var(--curve);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tagline-text .reveal-word {
-    opacity: 0.28;
-  }
-
-  .tagline-text.is-visible .reveal-word {
-    opacity: 1;
-    transition-delay: var(--w-delay, 0ms);
+@media (prefers-reduced-motion: reduce) {
+  .reveal-word {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -985,6 +995,61 @@ dialog::backdrop {
     opacity: 1;
     transform: translateY(0);
     filter: blur(0);
+  }
+}
+
+/* Native CSS Scroll-Driven Animations */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      animation: scrollProgressGrow linear both;
+      animation-timeline: scroll(root);
+    }
+
+    .island-nav {
+      animation: navScrollCompact linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 260px;
+    }
+
+    .hero-visual {
+      animation: heroShowcaseDepth linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 95%;
+    }
+  }
+}
+
+@keyframes scrollProgressGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes navScrollCompact {
+  from {
+    background: rgb(24 24 24 / 0.84);
+    border-color: #313131;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    background: rgb(16 16 16 / 0.94);
+    border-color: rgb(56 189 248 / 0.45);
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes heroShowcaseDepth {
+  from {
+    transform: perspective(1100px) rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1100px) rotateX(8deg) scale(0.93);
+    opacity: 0.55;
   }
 }
 
