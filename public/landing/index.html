@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="EasyClass convierte tu celular en una cámara de clase en pantalla completa horizontal 16:9 para el televisor. Controles simples en el teléfono, modo sin Internet y descarga directa para Android, Android TV e iPhone.">
+  <meta property="og:title" content="EasyClass · Tu celular como cámara en el TV para dar clases">
+  <meta property="og:description" content="Proyecta cuadernos y pizarras a pantalla completa horizontal 16:9 sin barras negras ni botones estorbando en el televisor.">
+  <meta property="og:image" content="/icons/icon-512.png">
+  <meta property="og:type" content="website">
+  <title>EasyClass · Proyecta tu cámara al TV en 16:9 para dar clases</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/landing/landing.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <!-- Floating Island Navigation -->
+  <header class="nav-wrap">
+    <nav class="island-nav" aria-label="Navegación principal">
+      <a class="nav-brand" href="/">
+        <img src="/icons/icon.svg" alt="" width="24" height="24">
+        <span>EasyClass</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#beneficios">Beneficios</a></li>
+        <li><a href="#como-funciona">Pasos</a></li>
+        <li><a href="#descargar">Descargar</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+        <li><a href="/panel">Panel</a></li>
+      </ul>
+
+      <a class="nav-cta" href="#descargar">Descargar</a>
+
+      <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+        <span class="ham-line line-top"></span>
+        <span class="ham-line line-mid"></span>
+        <span class="ham-line line-bot"></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Fullscreen Glass Menu -->
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    <ul class="mobile-menu-list">
+      <li><a href="#beneficios" class="mobile-nav-link">Beneficios</a></li>
+      <li><a href="#como-funciona" class="mobile-nav-link">Cómo funciona</a></li>
+      <li><a href="#descargar" class="mobile-nav-link">Descargar APK</a></li>
+      <li><a href="#preguntas" class="mobile-nav-link">Preguntas frecuentes</a></li>
+      <li><a href="/panel" class="mobile-nav-link">Panel de aula y QR</a></li>
+    </ul>
+  </div>
+
+  <main id="contenido">
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="hero-copy">
+        <p class="hero-badge hero-anim" style="--delay: 0ms;">Diseñado para docentes y clases presenciales</p>
+        <h1 class="hero-title hero-anim" style="--delay: 90ms;">
+          Tu celular en el televisor<br>a pantalla completa 16:9
+        </h1>
+        <p class="hero-sub hero-anim" style="--delay: 180ms;">
+          Muestra cuadernos, ejercicios o experimentos ocupando todo el ancho del televisor sin barras negras. Todos los controles quedan solo en tu celular y sigue funcionando aunque se vaya el Internet.
+        </p>
+
+        <div class="hero-actions hero-anim" style="--delay: 260ms;">
+          <a href="#descargar" class="btn-primary">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M128 32v128"/>
+              <path d="m72 112 56 56 56-56"/>
+              <path d="M40 208h176"/>
+            </svg>
+            Descargar app gratis
+          </a>
+          <a href="/panel" class="link-secondary">Abrir panel del aula</a>
+        </div>
+
+        <p class="hero-proof hero-anim" style="--delay: 340ms;">
+          Compatible con celulares Android, Android TV, Google TV y Safari en iPhone.
+        </p>
+      </div>
+
+      <!-- Interactive Phone -> 16:9 TV Showcase -->
+      <figure class="hero-visual hero-anim" style="--delay: 220ms;">
+        <div class="showcase-bar">
+          <span class="showcase-label" id="showcase-caption">Vista actual: horizontal completo en el TV</span>
+          <div class="showcase-toggle" role="group" aria-label="Comparar vista antes y después">
+            <button type="button" id="btn-view-before" class="mode-pill">Otras apps</button>
+            <button type="button" id="btn-view-after" class="mode-pill active">Con EasyClass</button>
+          </div>
+        </div>
+
+        <div id="showcase-grid" class="showcase-grid">
+          <div class="mock-tv">
+            <div class="mock-tv-screen" id="mock-tv-screen">
+              <div class="mock-black-bar left-bar" aria-hidden="true"></div>
+              <div class="mock-feed" id="mock-feed">
+                <div class="mock-paper">
+                  <span class="paper-title">Clase de hoy: Fracciones</span>
+                  <span class="paper-line w-85"></span>
+                  <span class="paper-line w-70"></span>
+                  <span class="paper-math">3/4 + 1/2 = 5/4</span>
+                </div>
+                <div class="mock-clutter" aria-hidden="true">
+                  <span>Foto</span>
+                  <span>Flash</span>
+                  <span>Ajustes</span>
+                </div>
+              </div>
+              <div class="mock-black-bar right-bar" aria-hidden="true"></div>
+            </div>
+            <span class="device-caption">Televisor del aula (16:9 limpio)</span>
+          </div>
+
+          <div class="mock-phone">
+            <div class="mock-phone-screen">
+              <div class="phone-status-pill">Se ve en el TV</div>
+              <div class="phone-mini-preview">
+                <span>Vista TV 16:9</span>
+              </div>
+              <div class="phone-easy-btns">
+                <span>Girar</span>
+                <span>Acercar</span>
+                <span>Congelar</span>
+                <span>Ocultar</span>
+              </div>
+            </div>
+            <span class="device-caption">Celular (Modo Mamá)</span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Benefits -->
+    <section id="beneficios" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">Pensado para enseñar sin estrés</p>
+        <h2>Resuelve los problemas reales de proyectar con el celular</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="feature-card reveal-on-scroll" style="--stagger: 0ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="24" y="48" width="208" height="144" rx="16"/>
+              <path d="M96 224h64"/>
+              <path d="M128 192v32"/>
+            </svg>
+          </div>
+          <h3>Pantalla completa 16:9 sin barras</h3>
+          <p>Llena todo el ancho del televisor aunque tengas el giro bloqueado en el celular. Si la hoja sale de lado, un toque en Enderezar la corrige al instante.</p>
+        </article>
+
+        <article class="feature-card reveal-on-scroll" style="--stagger: 90ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="40" y="40" width="76" height="76" rx="12"/>
+              <rect x="140" y="40" width="76" height="76" rx="12"/>
+              <rect x="40" y="140" width="76" height="76" rx="12"/>
+              <rect x="140" y="140" width="76" height="76" rx="12"/>
+            </svg>
+          </div>
+          <h3>Controles solo en tu teléfono</h3>
+          <p>Los alumnos ven únicamente la imagen limpia. En tu mano tienes 4 botones grandes en Modo Mamá o herramientas completas con zoom de 1x a 4x, puntero láser y lápiz.</p>
+        </article>
+
+        <article class="feature-card reveal-on-scroll" style="--stagger: 180ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M93 166a50 50 0 0 1 70 0"/>
+              <path d="M59 132a98 98 0 0 1 138 0"/>
+              <path d="M25 98a146 146 0 0 1 206 0"/>
+              <circle cx="128" cy="200" r="10" fill="currentColor"/>
+            </svg>
+          </div>
+          <h3>Funciona aunque se vaya el Internet</h3>
+          <p>Si falla el wifi externo, la app del celular crea su propio enlace local y la app de Android TV la encuentra automáticamente sin escribir direcciones.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Mandatory Tagline Word-by-Word Reveal -->
+    <section class="tagline-section" aria-label="Propósito de EasyClass">
+      <p id="tagline-reveal" class="tagline-text">
+        Enseña con claridad en cada clase. Sin cables, sin claves y sin pedir ayuda técnica.
+      </p>
+    </section>
+
+    <!-- How it works -->
+    <section id="como-funciona" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">Configuración de una sola vez</p>
+        <h2>Listo en tres pasos sencillos</h2>
+      </div>
+
+      <ol class="steps-grid">
+        <li class="step-card reveal-on-scroll" style="--stagger: 0ms;">
+          <span class="step-num">1</span>
+          <h3>Instala la app</h3>
+          <p>Descarga la APK en tu celular Android y en tu Android TV, o guarda el enlace web en la pantalla de inicio de tu iPhone.</p>
+        </li>
+        <li class="step-card reveal-on-scroll" style="--stagger: 90ms;">
+          <span class="step-num">2</span>
+          <h3>Escanea el código QR</h3>
+          <p>La primera vez toca Escanear código QR desde el celular apuntando al panel o al televisor. Queda guardado para siempre.</p>
+        </li>
+        <li class="step-card reveal-on-scroll" style="--stagger: 180ms;">
+          <span class="step-num">3</span>
+          <h3>Abre y da tu clase</h3>
+          <p>Cada día solo abre la app en tu teléfono y en el televisor. La cámara entra directo en pantalla completa horizontal.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Download Section -->
+    <section id="descargar" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">Descarga directa y gratuita</p>
+        <h2>Elige tu dispositivo para empezar</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="download-card reveal-on-scroll" style="--stagger: 0ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="64" y="24" width="128" height="208" rx="18"/>
+              <path d="M112 56h32"/>
+            </svg>
+          </div>
+          <h3>Celular Android (APK)</h3>
+          <p>Incluye Modo Mamá, lector QR integrado y servidor local automático para funcionar sin Internet.</p>
+          <a id="dl-phone-apk" href="/downloads/CamaraClase-Celular.apk" download class="btn-primary btn-full">
+            Descargar APK Celular <span id="dl-phone-size" class="size-tag"></span>
+          </a>
+        </article>
+
+        <article class="download-card reveal-on-scroll" style="--stagger: 90ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="24" y="48" width="208" height="144" rx="16"/>
+              <path d="M88 224h80"/>
+            </svg>
+          </div>
+          <h3>Android TV y Google TV</h3>
+          <p>Se instala como aplicación directa en la pantalla de inicio del televisor y detecta el celular sin cables.</p>
+          <a id="dl-tv-apk" href="/downloads/CamaraClase-AndroidTV.apk" download class="btn-primary btn-full">
+            Descargar APK Android TV <span id="dl-tv-size" class="size-tag"></span>
+          </a>
+        </article>
+
+        <article class="download-card reveal-on-scroll" style="--stagger: 180ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="128" cy="128" r="96"/>
+              <polygon points="104 104 176 80 152 152 80 176 104 104"/>
+            </svg>
+          </div>
+          <h3>iPhone con Safari</h3>
+          <p>Abre la cámara web en Safari y toca Compartir seguido de Agregar a pantalla de inicio para tener tu ícono fijo.</p>
+          <a href="/cam?auto=1&amp;room=mama&amp;facil=1" class="btn-secondary btn-full">
+            Abrir cámara web ahora
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="preguntas" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">Dudas frecuentes</p>
+        <h2>Respuestas claras antes de tu clase</h2>
+      </div>
+
+      <div class="faq-list reveal-on-scroll">
+        <details name="faq">
+          <summary>¿Por qué antes se veía vertical o con barras negras en el televisor?</summary>
+          <p>Al duplicar pantalla normal, el televisor copia la proporción vertical del teléfono. EasyClass proyecta únicamente la señal de cámara adaptada al formato horizontal 16:9 del televisor.</p>
+        </details>
+
+        <details name="faq">
+          <summary>¿Los alumnos ven los botones cuando acerco o congelo la imagen?</summary>
+          <p>No. Todos los botones, el menú de opciones, el puntero láser y las herramientas de dibujo viven solo en la pantalla de tu celular.</p>
+        </details>
+
+        <details name="faq">
+          <summary>¿Qué pasa si un día se corta el Internet en el aula?</summary>
+          <p>La APK del celular abre su propio servidor interno y la APK del Android TV la busca automáticamente en la red local o mediante la Zona WiFi del teléfono.</p>
+        </details>
+
+        <details name="faq">
+          <summary>¿Funciona en iPhone si no existe APK para Apple?</summary>
+          <p>Sí. Al abrir el enlace HTTPS en Safari y usar Agregar a pantalla de inicio queda instalado como una aplicación de pantalla completa que no caduca.</p>
+        </details>
+
+        <details name="faq">
+          <summary>¿Cómo cierro la cámara cuando termina la clase?</summary>
+          <p>Pulsa el botón rojo Salir en la esquina superior derecha o cambia de aplicación: la cámara se apaga al instante y libera el lente del teléfono.</p>
+        </details>
+
+        <details name="faq">
+          <summary>¿Qué hago si mi Smart TV no es Android TV?</summary>
+          <p>Puedes abrir la dirección del televisor desde el navegador integrado del Smart TV o conectar una laptop por HDMI usando la vista directa del panel.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta-section reveal-on-scroll">
+      <h2>Lleva tus clases al televisor en segundos</h2>
+      <p>Gratis, sin registros, pensado para que cualquier persona pueda usarlo desde el primer día.</p>
+      <div class="final-cta-actions">
+        <a href="#descargar" class="btn-primary">Descargar EasyClass</a>
+        <a href="/panel" class="btn-secondary">Ir al Panel de Aula</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>EasyClass</strong>
+        <span>Proyección escolar de celular a televisor</span>
+      </div>
+
+      <nav class="footer-links" aria-label="Enlaces del pie de página">
+        <a href="/panel">Panel y Salas</a>
+        <a href="/tv">Vista TV</a>
+        <a href="/cam?auto=1&amp;facil=1">Cámara Web</a>
+        <button type="button" id="btn-legal" class="footer-link-btn">Privacidad y uso</button>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog id="legal-dialog" closedby="any" aria-labelledby="legal-title">
+    <div class="legal-dialog-body">
+      <div class="legal-dialog-head">
+        <h2 id="legal-title">Privacidad y condiciones de uso</h2>
+        <form method="dialog">
+          <button type="submit" class="btn-secondary btn-compact">Cerrar</button>
+        </form>
+      </div>
+      <p>EasyClass no graba, almacena ni envía tu video a servidores externos de almacenamiento. La imagen viaja en tiempo real entre tu teléfono y tu televisor para fines educativos.</p>
+      <p>Proyecto abierto bajo licencia MIT.</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/landing/landing.js"></script>
+</body>
+</html>

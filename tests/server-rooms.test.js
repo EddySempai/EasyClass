@@ -269,8 +269,13 @@ test('cloudMode serves single HTTP listener behind reverse-proxy HTTPS headers',
     });
     assert.equal(rootMobileRes.status, 200);
     const rootHtml = await rootMobileRes.text();
+    assert.match(rootHtml, /EasyClass/);
     assert.match(rootHtml, /Descargar APK Celular/);
     assert.match(rootHtml, /Descargar APK Android TV/);
+
+    const notFoundRes = await fetch(`http://127.0.0.1:${app.httpPort}/no-existe-esta-ruta`);
+    assert.equal(notFoundRes.status, 404);
+    assert.match(await notFoundRes.text(), /Volver al inicio/);
 
     // APK downloads and /api/info apk availability
     const infoWithApks = await (await fetch(`http://127.0.0.1:${app.httpPort}/api/info`)).json();

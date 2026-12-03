@@ -335,9 +335,9 @@ export async function createAppServer({
       return;
     }
 
-    // Root route: always serve the main hub (APK downloads, links, QR, and room admin)
+    // Root route: serve the animated presentation landing page with direct APK downloads
     if (pathname === '/') {
-      await serveStaticFile(res, 'panel/index.html');
+      await serveStaticFile(res, 'landing/index.html');
       return;
     }
 
@@ -365,8 +365,14 @@ export async function createAppServer({
 
     const served = await serveStaticFile(res, pathname);
     if (!served) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Ruta no encontrada');
+      try {
+        const notFoundHtml = await fs.readFile(path.join(PUBLIC_DIR, '404.html'));
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(notFoundHtml);
+      } catch {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Ruta no encontrada');
+      }
     }
   };
 
