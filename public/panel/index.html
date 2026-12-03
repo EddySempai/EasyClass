@@ -35,6 +35,44 @@
   </header>
 
   <main class="panel-grid">
+    <section class="panel-card downloads-card" aria-labelledby="downloads-title">
+      <div class="status-card-header">
+        <div>
+          <div class="step-badge step-download">Instalación rápida · Apps Android e iPhone</div>
+          <h2 id="downloads-title">Descargar aplicaciones (APK) o abrir directo</h2>
+          <p class="card-desc">
+            Descarga e instala la app en el celular de tu mamá y en el Android TV una sola vez. Si usas iPhone, abre el botón web en Safari y agrégalo a la pantalla de inicio.
+          </p>
+        </div>
+      </div>
+
+      <div class="download-grid">
+        <article class="download-item">
+          <h3>📱 App para Celular Android</h3>
+          <p class="card-desc">Incluye lector de código QR y Modo Mamá con 4 botones grandes.</p>
+          <a id="dl-phone-apk" href="/downloads/CamaraClase-Celular.apk" download class="btn btn-primary">
+            Descargar APK Celular <span id="dl-phone-size" class="apk-size"></span>
+          </a>
+        </article>
+
+        <article class="download-item">
+          <h3>📺 App para Android TV / Google TV</h3>
+          <p class="card-desc">Ícono directo en el televisor para recibir la cámara en pantalla completa 16:9.</p>
+          <a id="dl-tv-apk" href="/downloads/CamaraClase-AndroidTV.apk" download class="btn btn-primary">
+            Descargar APK Android TV <span id="dl-tv-size" class="apk-size"></span>
+          </a>
+        </article>
+
+        <article class="download-item">
+          <h3>🍎 iPhone / Safari Web</h3>
+          <p class="card-desc">En Safari toca <strong>Compartir → Agregar a pantalla de inicio</strong> para dejar el ícono fijo.</p>
+          <a id="link-open-cam-direct" href="/cam?auto=1&room=mama&facil=1" class="btn">
+            Abrir Cámara Web (Modo Mamá)
+          </a>
+        </article>
+      </div>
+    </section>
+
     <section class="panel-card" aria-labelledby="step-tv-title">
       <div class="step-badge">Paso 1 · Televisor</div>
       <h2 id="step-tv-title">Abrir pantalla en el TV</h2>

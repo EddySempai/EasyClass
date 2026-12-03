@@ -65,7 +65,7 @@ body {
   max-inline-size: 72rem;
   margin-inline: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1.25rem;
 }
 
@@ -73,14 +73,50 @@ body {
   background: rgb(15 23 42 / 0.9);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 1.35rem;
+  padding: 1.25rem;
   display: grid;
   align-content: start;
   gap: 0.95rem;
+  min-inline-size: 0;
 }
 
+.downloads-card,
 .status-card {
   grid-column: 1 / -1;
+}
+
+.step-download {
+  background: rgb(34 197 94 / 0.16);
+  border-color: #22c55e;
+  color: #86efac;
+  margin-block-end: 0.5rem;
+}
+
+.download-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.9rem;
+}
+
+.download-item {
+  background: #090e1a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  display: grid;
+  align-content: space-between;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.download-item h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.apk-size {
+  font-size: 0.8em;
+  opacity: 0.88;
 }
 
 .step-badge {

@@ -8,6 +8,11 @@ const el = {
   tvQr: document.getElementById('panel-tv-qr'),
   camQr: document.getElementById('panel-cam-qr'),
   linkOpenTv: document.getElementById('link-open-tv'),
+  linkOpenCamDirect: document.getElementById('link-open-cam-direct'),
+  dlPhoneApk: document.getElementById('dl-phone-apk'),
+  dlTvApk: document.getElementById('dl-tv-apk'),
+  dlPhoneSize: document.getElementById('dl-phone-size'),
+  dlTvSize: document.getElementById('dl-tv-size'),
   btnCopyTv: document.getElementById('btn-copy-tv'),
   btnCopyCam: document.getElementById('btn-copy-cam'),
   certTip: document.getElementById('panel-cert-tip'),
@@ -55,6 +60,22 @@ function updateDisplay() {
   el.tvQr.src = `/api/qr?text=${encodeURIComponent(tvHref)}`;
   el.camQr.src = `/api/qr?text=${encodeURIComponent(camHref)}`;
   el.linkOpenTv.href = `/tv?room=${encodeURIComponent(room)}`;
+  el.linkOpenCamDirect.href = `/cam?auto=1&room=${encodeURIComponent(room)}${easyParam}`;
+
+  const apks = lastInfo.apks || {};
+  updateApkLink(el.dlPhoneApk, el.dlPhoneSize, apks.phone);
+  updateApkLink(el.dlTvApk, el.dlTvSize, apks.tv);
+}
+
+function updateApkLink(anchor, sizeEl, meta) {
+  if (!anchor || !sizeEl || !meta) return;
+  if (meta.available) {
+    const mb = (meta.sizeBytes / (1024 * 1024)).toFixed(1);
+    sizeEl.textContent = `(${mb} MB)`;
+    anchor.removeAttribute('aria-disabled');
+  } else {
+    sizeEl.textContent = '(no compilada)';
+  }
 }
 
 async function fetchInfo() {

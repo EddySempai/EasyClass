@@ -70,8 +70,9 @@ dialog {
   border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
-  max-inline-size: min(92dvw, 30rem);
+  max-inline-size: min(94dvw, 30rem);
   inline-size: 100%;
+  overflow-x: clip;
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.65);
 }
 

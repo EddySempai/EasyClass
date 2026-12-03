@@ -258,6 +258,35 @@ test('cloudMode serves single HTTP listener behind reverse-proxy HTTPS headers',
     assert.equal(camRes.status, 200);
     const html = await camRes.text();
     assert.match(html, /Enderezar/);
+
+    // Root URL '/' serves main APK download & admin portal even for mobile User-Agent
+    const rootMobileRes = await fetch(`http://127.0.0.1:${app.httpPort}/`, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 Mobile',
+        'x-forwarded-proto': 'https',
+        'x-forwarded-host': 'camara-mama.onrender.com',
+      },
+    });
+    assert.equal(rootMobileRes.status, 200);
+    const rootHtml = await rootMobileRes.text();
+    assert.match(rootHtml, /Descargar APK Celular/);
+    assert.match(rootHtml, /Descargar APK Android TV/);
+
+    // APK downloads and /api/info apk availability
+    const infoWithApks = await (await fetch(`http://127.0.0.1:${app.httpPort}/api/info`)).json();
+    assert.equal(infoWithApks.apks.phone.available, true);
+    assert.equal(infoWithApks.apks.tv.available, true);
+
+    const phoneApkRes = await fetch(`http://127.0.0.1:${app.httpPort}/downloads/CamaraClase-Celular.apk`);
+    assert.equal(phoneApkRes.status, 200);
+    assert.equal(phoneApkRes.headers.get('content-type'), 'application/vnd.android.package-archive');
+    const phoneBuf = Buffer.from(await phoneApkRes.arrayBuffer());
+    assert.equal(phoneBuf[0], 0x50); // 'P'
+    assert.equal(phoneBuf[1], 0x4b); // 'K'
+
+    const tvApkRes = await fetch(`http://127.0.0.1:${app.httpPort}/downloads/CamaraClase-AndroidTV.apk`);
+    assert.equal(tvApkRes.status, 200);
+    assert.equal(tvApkRes.headers.get('content-type'), 'application/vnd.android.package-archive');
   } finally {
     await app.close();
   }

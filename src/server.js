@@ -11,7 +11,21 @@ import { RoomHub } from './rooms.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const APKS_DIR = path.join(ROOT_DIR, 'apks');
 const DEFAULT_CERT_DIR = path.join(ROOT_DIR, '.certs');
+
+const APK_FILES = [
+  {
+    id: 'phone',
+    filename: 'CamaraClase-Celular.apk',
+    url: '/downloads/CamaraClase-Celular.apk',
+  },
+  {
+    id: 'tv',
+    filename: 'CamaraClase-AndroidTV.apk',
+    url: '/downloads/CamaraClase-AndroidTV.apk',
+  },
+];
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -25,6 +39,7 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.crt': 'application/x-x509-ca-cert',
+  '.apk': 'application/vnd.android.package-archive',
 };
 
 function isLoopbackHost(hostHeader = '') {
@@ -103,6 +118,42 @@ function buildInsecureCameraRedirectHtml(httpsUrl) {
   </main>
 </body>
 </html>`;
+}
+
+async function getApkAvailability() {
+  const result = {};
+  for (const item of APK_FILES) {
+    try {
+      const stat = await fs.stat(path.join(APKS_DIR, item.filename));
+      result[item.id] = { available: true, sizeBytes: stat.size, filename: item.filename, url: item.url };
+    } catch {
+      result[item.id] = { available: false, sizeBytes: 0, filename: item.filename, url: item.url };
+    }
+  }
+  return result;
+}
+
+async function serveApkDownload(res, requestPath) {
+  const cleanName = path.basename(requestPath);
+  const match = APK_FILES.find((item) => item.filename === cleanName);
+  if (!match) return false;
+
+  const filePath = path.join(APKS_DIR, match.filename);
+  try {
+    const content = await fs.readFile(filePath);
+    res.writeHead(200, {
+      'Content-Type': MIME_TYPES['.apk'],
+      'Content-Length': String(content.byteLength),
+      'Content-Disposition': `attachment; filename="${match.filename}"`,
+      'Cache-Control': 'no-cache',
+    });
+    res.end(content);
+    return true;
+  } catch {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('APK no disponible en este momento.');
+    return true;
+  }
 }
 
 async function serveStaticFile(res, relativePath) {
@@ -228,8 +279,17 @@ export async function createAppServer({
     if (pathname === '/api/info') {
       const overrideIp = url.searchParams.get('ip');
       const info = getServerInfo(req, overrideIp);
+      info.apks = await getApkAvailability();
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(info));
+      return;
+    }
+
+    if (pathname.startsWith('/downloads/')) {
+      const handled = await serveApkDownload(res, pathname);
+      if (handled) return;
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Archivo no encontrado');
       return;
     }
 
@@ -275,20 +335,8 @@ export async function createAppServer({
       return;
     }
 
-    // Root route: mobile or TLS goes directly to /cam, desktop HTTP goes to /panel
+    // Root route: always serve the main hub (APK downloads, links, QR, and room admin)
     if (pathname === '/') {
-      const ua = req.headers['user-agent'] || '';
-      if (isTls || isMobileUserAgent(ua)) {
-        if (!cloudMode && !isSecureContext && actualHttpsPort) {
-          const hostName = effectiveHost.split(':')[0] || getPrimaryLanIp();
-          const target = `https://${hostName}:${actualHttpsPort}/cam${url.search || '?auto=1'}`;
-          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(buildInsecureCameraRedirectHtml(target));
-          return;
-        }
-        await serveStaticFile(res, 'cam/index.html');
-        return;
-      }
       await serveStaticFile(res, 'panel/index.html');
       return;
     }
