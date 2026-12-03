@@ -1,51 +1,112 @@
-# Cámara TV Aula (Modo Mamá + Nube + APK Android + iPhone)
+# EasyClass — Cámara del Celular al TV en 16:9
 
-Aplicación pensada para que una persona mayor pueda proyectar la cámara de su celular al televisor en **pantalla completa horizontal 16:9** con **2 toques** y sin complicaciones técnicas.
+[![CI](https://github.com/EddySempai/EasyClass/actions/workflows/ci.yml/badge.svg)](https://github.com/EddySempai/EasyClass/actions/workflows/ci.yml)
+[![Build Android APKs](https://github.com/EddySempai/EasyClass/actions/workflows/build-apk.yml/badge.svg)](https://github.com/EddySempai/EasyClass/actions/workflows/build-apk.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+Aplicación diseñada para dar clases proyectando la cámara del celular (**Android o iPhone**) en el **televisor** a **pantalla completa horizontal 16:9**, cubriendo todo el ancho sin barras negras y dejando los controles visibles **únicamente en el teléfono**.
 
-## Opción recomendada (Cero PC en clase, ideal para Android TV / Google TV + Android + iPhone)
-
-### Paso 1: Sube el servidor gratis a la nube (solo una vez)
-El proyecto ya incluye [render.yaml](render.yaml) y [Dockerfile](Dockerfile) con **Modo Nube** automático (`CLOUD_MODE=1`):
-1. Sube esta carpeta a un repositorio de GitHub.
-2. En **Render.com** (plan gratuito), crea un **Blueprint** o **Web Service** conectado al repo (`buildCommand: npm install`, `startCommand: npm start`, variable `CLOUD_MODE=1`).
-3. Render te dará una dirección fija con **HTTPS real** (ej. `https://camara-mama.onrender.com`), sin advertencias rojas en Android ni en iPhone.
-
-### Paso 2: Instala la app en los dispositivos (una sola vez)
-
-#### En Android (celular de tu mamá) → APK instalable con lector QR
-El proyecto nativo está en `android-app/phone` (`Cámara Clase`):
-- Puedes instalar [apks/CamaraClase-Celular.apk](apks/CamaraClase-Celular.apk) directamente o compilarla con Gradle / GitHub Actions (`.github/workflows/build-apk.yml`).
-- Ábrela una vez y toca **`📷 Escanear código QR`** apuntando al QR de `/panel` o del televisor (o escribe la URL manualmente y sala `mama`).
-- Desde ese momento, cada vez que toque **Cámara Clase**, abrirá directo la cámara con **4 botones gigantes**: **Enderezar (Girar)**, **Acercar**, **Congelar** y **Ocultar botones**, más el botón **Salir** para cerrar la sala y liberar la cámara.
-
-#### En Android TV / Google TV (televisor del aula)
-Tienes dos opciones muy fáciles:
-1. **APK receptora para Android TV (`android-app/tv`):** instala `tv-debug.apk` en el Android TV / Google TV, ingresa la URL y sala `mama` una sola vez, y quedará como un ícono directo en la pantalla principal del televisor.
-2. **Navegador del TV (TV Bro / BrowseHere):** abre `https://tu-app.onrender.com/tv?room=mama` y guárdalo en Favoritos.
-
-#### En iPhone (por qué no usa APK y cómo dejarlo igual de fácil)
-- Apple no permite instalar `.apk` ni archivos externos permanentes sin caducidad de 7 días.
-- Con la URL HTTPS de la nube: abre `https://tu-app.onrender.com/cam?auto=1&room=mama&facil=1` en **Safari**, toca **Compartir → Agregar a pantalla de inicio**.
-- Quedará un ícono permanente **"Cámara TV"** en la pantalla del iPhone que se abre a pantalla completa sin barras de Safari y sin caducar nunca.
+Incluye un **Modo Mamá (4 botones grandes)** pensado para personas mayores, **lector QR integrado** en la APK y **respaldo automático sin Internet** por Wi-Fi local o Zona Wi-Fi (Hotspot).
 
 ---
 
-## Uso local sin Internet (opcional con PC/laptop)
+## Características principales
 
-Si alguna vez no hay Internet en el salón:
-1. Ejecuta `Iniciar-CamaraTV.bat` o `npm start` en una laptop conectada al mismo Wi-Fi.
-2. Abre `/panel` en la laptop para ver las direcciones locales y códigos QR.
+- **Pantalla completa 16:9 sin barras negras:** ajusta automáticamente cualquier orientación de cámara (`cover` o `contain`) y permite rotar `0° / 90° / 180° / 270°` con un toque aunque el teléfono tenga el giro bloqueado.
+- **Controles solo en el teléfono (TV 100% limpio):** el televisor muestra únicamente la imagen en vivo; los botones quedan solo en el celular (y pueden ocultarse también con `Ocultar`).
+- **Dos modos de interfaz:**
+  - **Modo Mamá (`?facil=1`):** 4 botones grandes y claros (*Enderezar*, *Acercar*, *Congelar*, *Ocultar botones*) + botón `Salir`.
+  - **Modo Docente completo:** zoom `1x–4x` (óptico + digital), paneo, puntero láser, dibujo en vivo sobre el video, modo pizarra / alto contraste, linterna, espejo y pausa en negro.
+- **Modo Sin Internet automático:** si cae el Internet o no hay conexión en el aula, la APK del celular levanta su propio servidor HTTP/WebSocket local (`8765`) y la APK de Android TV la encuentra automáticamente vía UDP/NSD.
+- **Portal de descargas y administrador en `/`:** descarga directa de ambas APK, generación de QR, apertura rápida para iPhone y cierre remoto de salas activas (`/api/rooms/close`).
 
-## Qué pasa si se va el Internet (Modo Sin Internet automático)
+---
 
-Las dos APK (`CamaraClase-Celular.apk` y `CamaraClase-AndroidTV.apk`) vienen en modo **Automático (Nube + Sin Internet)**:
-1. Si hay Internet, conectan usando tu servidor en Render.
-2. Si el salón **no tiene Internet** o **se cae en medio de la clase**, la app del celular enciende un servidor local interno (`8765`) y la app del Android TV la encuentra automáticamente por la red Wi-Fi (o usando la **Zona Wi-Fi / Hotspot** del celular si tampoco hay router).
+## Arquitectura
 
-## Pruebas automáticas
+```mermaid
+flowchart LR
+  Phone["📱 Celular<br/>(APK Android / Safari PWA)"]
+  Cloud["☁️ Servidor Node.js<br/>(Render HTTPS + WSS)"]
+  Local["📡 Servidor embebido en Celular<br/>(HTTP + WS :8765 + UDP/NSD :8766)"]
+  TV["📺 Televisor<br/>(APK Android TV / Navegador)"]
+
+  Phone -- "Con Internet: señalización WebRTC / respaldo" --> Cloud
+  Cloud -- "Con Internet: enlace sala + QR" --> TV
+  Phone -. "Sin Internet: Wi-Fi local o Hotspot" .-> Local
+  Local -. "Autodescubrimiento sin IP" .-> TV
+  Phone == "Video 16:9 en vivo (WebRTC P2P / Universal)" ==> TV
+```
+
+---
+
+## Instalación rápida (configuración de 1 sola vez)
+
+### 1. Subir el servidor a la nube (Render gratis)
+El proyecto incluye [`render.yaml`](render.yaml) y [`Dockerfile`](Dockerfile) listos para producción (`CLOUD_MODE=1`, `/healthz`, `x-forwarded-proto`):
+1. Conecta este repositorio en [Render](https://render.com) como **Web Service** o **Blueprint**.
+2. Tu página principal (`https://<tu-app>.onrender.com/`) servirá automáticamente el portal de descargas de APK, los códigos QR y el panel administrador de salas.
+
+### 2. Instalar en los dispositivos
+
+| Dispositivo | Cómo instalarlo | Cómo se usa cada día |
+| :--- | :--- | :--- |
+| **Celular Android** | Descarga [`CamaraClase-Celular.apk`](apks/CamaraClase-Celular.apk) desde `/` o desde [Releases](https://github.com/EddySempai/EasyClass/releases), ábrela una vez y toca **`📷 Escanear código QR`** apuntando al QR del panel. | Tocar el ícono **Cámara Clase** → transmite directo en Modo Mamá. |
+| **Android TV / Google TV** | Descarga [`CamaraClase-AndroidTV.apk`](apks/CamaraClase-AndroidTV.apk) desde `/` o [Releases](https://github.com/EddySempai/EasyClass/releases) e ingresa tu URL y sala fija (ej. `mama`) una sola vez. | Abrir **Cámara TV** en el televisor. |
+| **iPhone (Safari PWA)** | Abre `https://<tu-app>.onrender.com/cam?auto=1&room=mama&facil=1` en Safari → **Compartir → Agregar a pantalla de inicio**. | Tocar el ícono guardado en la pantalla de inicio. |
+
+### 3. ¿Qué pasa si se va el Internet?
+Las APK trabajan por defecto en modo **Automático (Nube + Sin Internet)**:
+- Si la nube no responde en `2.5 s` (o si activas **Usar Sin Internet ahora**), el celular inicia su servidor interno (`:8765`) y la app de Android TV lo detecta automáticamente en la misma red Wi-Fi o mediante la **Zona Wi-Fi (Hotspot)** del celular, sin escribir direcciones IP.
+
+---
+
+## Uso local en PC (opcional)
 
 ```bash
+npm install
+npm start
+```
+En Windows también puedes hacer doble clic en [`Iniciar-CamaraTV.bat`](Iniciar-CamaraTV.bat). El servidor local inicia HTTP (`3000`) para navegadores de Smart TV y HTTPS autofirmado (`3443`) para teléfonos en LAN.
+
+---
+
+## Estructura del repositorio
+
+```text
+├── android-app/
+│   ├── phone/                 # App Android del celular (WebView, escáner QR ZXing, servidor offline)
+│   └── tv/                    # App Android TV Leanback (autodescubrimiento UDP/NSD y pantalla completa)
+├── apks/                      # APK compiladas listas para descarga e instalación
+├── public/
+│   ├── cam/                   # Estudio de cámara móvil + Modo Mamá (PWA)
+│   ├── tv/                    # Receptor limpio 16:9 para el televisor
+│   ├── panel/                 # Portal principal (/), descargas APK, QR y administrador de salas
+│   └── shared/                # Matemática de encuadre 16:9 (tv-math.js), WS client y overlay
+├── src/
+│   ├── server.js              # Servidor HTTP/HTTPS, rutas APK/QR/API y soporte proxy nube
+│   ├── rooms.js               # Gestión de salas, señalización WebRTC y retransmisión binaria
+│   ├── certs.js               # Generación local de CA + certificado SAN para uso LAN offline
+│   └── network.js             # Detección y priorización de interfaces IPv4 LAN
+├── tests/                     # Pruebas unitarias y de integración (node --test)
+├── Dockerfile
+├── render.yaml
+└── package.json
+```
+
+---
+
+## Pruebas y verificación
+
+```bash
+npm run check
 npm test
 ```
+
+Las pruebas cubren los cálculos de transformación `16:9` (`cover`/`contain`, rotación y paneo), detección de red, certificados locales, ciclo de vida y cierre administrativo de salas (`/api/rooms/close`), modo nube con cabeceras proxy y descarga binaria de las APK.
+
+---
+
+## Licencia
+
+Distribuido bajo licencia [MIT](LICENSE).

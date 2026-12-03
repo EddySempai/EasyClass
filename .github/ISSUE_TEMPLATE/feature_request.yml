@@ -1,0 +1,11 @@
+name: Sugerencia de mejora
+description: Proponer una nueva función para las clases
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Qué te gustaría mejorar?
+    validations:
+      required: true

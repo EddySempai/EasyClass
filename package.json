@@ -1,11 +1,17 @@
 {
   "name": "camara-tv-aula",
   "version": "1.0.0",
-  "description": "Aplicación PWA para transmitir la cámara del celular al televisor en pantalla completa horizontal 16:9 para dar clases.",
+  "description": "Transmite la cámara de tu celular al televisor en pantalla completa horizontal 16:9 para dar clases (Android APK, Android TV, iPhone PWA y modo sin Internet).",
   "main": "src/server.js",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EddySempai/EasyClass.git"
+  },
+  "author": "Eduin Contreras",
   "scripts": {
     "start": "node src/server.js",
+    "check": "node -e \"import('node:fs').then(async fs=>{const p=await import('node:path');const c=await import('node:child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);for(const f of ['src','public','tests'].flatMap(walk))c.execFileSync(process.execPath,['--check',f],{stdio:'inherit'})})\"",
     "test": "node --test tests/*.test.js"
   },
   "keywords": [
@@ -13,8 +19,10 @@
     "tv",
     "webrtc",
     "pwa",
+    "android",
+    "android-tv",
     "classroom",
-    "teaching"
+    "offline-first"
   ],
   "license": "MIT",
   "dependencies": {

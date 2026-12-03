@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'android-app/**'
+      - 'public/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
@@ -23,10 +24,13 @@ jobs:
       - name: Build Phone and Android TV APKs
         working-directory: android-app
         run: gradle :phone:assembleDebug :tv:assembleDebug
-      - name: Upload CamaraClase-Android.apk
+      - name: Rename APK artifacts
+        run: |
+          mkdir -p release-apks
+          cp android-app/phone/build/outputs/apk/debug/phone-debug.apk release-apks/CamaraClase-Celular.apk
+          cp android-app/tv/build/outputs/apk/debug/tv-debug.apk release-apks/CamaraClase-AndroidTV.apk
+      - name: Upload CamaraClase APKs
         uses: actions/upload-artifact@v4
         with:
           name: CamaraClase-APKs
-          path: |
-            android-app/phone/build/outputs/apk/debug/*.apk
-            android-app/tv/build/outputs/apk/debug/*.apk
+          path: release-apks/*.apk

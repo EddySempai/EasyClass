@@ -1,0 +1,31 @@
+name: Reporte de error
+description: Reportar un problema en la cámara, el TV o el modo sin Internet
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: device
+    attributes:
+      label: Dispositivo afectado
+      options:
+        - Celular Android (APK)
+        - Android TV / Google TV (APK)
+        - iPhone / Safari (PWA)
+        - Navegador en Smart TV / PC
+        - Servidor Node / Render
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: ¿Qué ocurrió?
+      description: Describe qué pasó y si estabas usando Internet o modo local sin Internet.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      placeholder: |
+        1. Abrir app...
+        2. Conectar a sala...
