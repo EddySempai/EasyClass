@@ -301,7 +301,12 @@ function updateStatusBanner() {
     return;
   }
   if (!wsOpen) {
-    el.statusLine.textContent = 'Reconectando Wi-Fi...';
+    const hasP2p = Array.from(peerConnections.values()).some(
+      (entry) => entry.pc.connectionState === 'connected' || entry.pc.iceConnectionState === 'connected'
+    );
+    el.statusLine.textContent = hasP2p
+      ? 'Video directo activo (reconectando señal...)'
+      : 'Reconectando Wi-Fi...';
     return;
   }
   if (viewerCount > 0) {

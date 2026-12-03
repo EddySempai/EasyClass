@@ -38,6 +38,12 @@ Si alguna vez no hay Internet en el salón:
 1. Ejecuta `Iniciar-CamaraTV.bat` o `npm start` en una laptop conectada al mismo Wi-Fi.
 2. Abre `/panel` en la laptop para ver las direcciones locales y códigos QR.
 
+## Qué pasa si se va el Internet (Modo Sin Internet automático)
+
+Las dos APK (`CamaraClase-Celular.apk` y `CamaraClase-AndroidTV.apk`) vienen en modo **Automático (Nube + Sin Internet)**:
+1. Si hay Internet, conectan usando tu servidor en Render.
+2. Si el salón **no tiene Internet** o **se cae en medio de la clase**, la app del celular enciende un servidor local interno (`8765`) y la app del Android TV la encuentra automáticamente por la red Wi-Fi (o usando la **Zona Wi-Fi / Hotspot** del celular si tampoco hay router).
+
 ## Pruebas automáticas
 
 ```bash
